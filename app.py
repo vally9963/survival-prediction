@@ -11,8 +11,8 @@ plt.rcParams['axes.unicode_minus'] = False
 # 필터 라벨
 sex_labels = {0: "남성", 1: "여성"}
 pclass_labels = {1: "1등급", 2: "2등급", 3: "3등급"}
-embarked_labels = {0: "사우스햄튼(S)", 1: "셰르부르(C)", 2: "퀸스타운(Q)"}
-title_labels = {0: "Mr", 1: "Miss", 2: "Mrs", 3: "Master", 4: "Rare"}
+embarked_labels = {"S": "사우스햄튼(S)", "C": "셰르부르(C)", "Q": "퀸스타운(Q)"}
+title_labels = {"Mr": "Mr", "Miss": "Miss", "Mrs": "Mrs", "Master": "Master", "Rare": "Rare"}
 
 # 역매핑 (선택값 → 원래 숫자값으로)
 inv_sex = {v: k for k, v in sex_labels.items()}
@@ -87,9 +87,10 @@ with tab2:
         st.dataframe(results_df)
 
         fig, ax = plt.subplots()
-        ax.bar(results_df["Model"], results_df["Accuracy"])
+        # 5-fold 교차 검증 평균, 오차 막대는 표준편차
+        ax.bar(results_df["Model"], results_df["CV_Mean"], yerr=results_df["CV_Std"], capsize=4)
         ax.set_ylim(0.6, 1.0)
-        ax.set_ylabel("Accuracy")
+        ax.set_ylabel("5-fold 교차 검증 정확도")
         ax.set_title("모델별 정확도 비교")
         st.pyplot(fig)
 

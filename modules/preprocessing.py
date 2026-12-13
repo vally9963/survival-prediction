@@ -1,52 +1,31 @@
 # preprocessing.py
 import pandas as pd
 
+TITLES = ['Mr', 'Miss', 'Mrs', 'Master', 'Rare']
+
+
 def preprocess(df):
     """
-    타이타닉 생존 예측용 데이터 전처리 함수
-    결측치 처리, 인코딩 등 모델 학습 전 데이터 정제를 수행함
+    타이타닉 생존 예측용 특성 생성 함수
+
+    데이터마다 따로 계산되는 값(중앙값, 최빈값 등)은 여기서 채우지 않는다.
+    결측치 대체와 인코딩은 modeling.py의 파이프라인에서 '학습 데이터로만' fit한 뒤
+    검증·테스트 데이터에 같은 값을 적용한다. (데이터 누수 방지)
     """
+    df = df.copy()
 
-    # 1. Age - 중앙값으로 대체
-    # 이유: 수치형 변수이며, 평균보다 이상치에 덜 민감한 중앙값을 사용하는 것이 안전함
-    df['Age'] = df['Age'].fillna(df['Age'].median())
+    # 1. Name 컬럼에서 Title(호칭) 추출
+    # 예: Mr, Miss, Mrs, Master → 성별, 나이대, 사회적 지위 정보를 담고 있음
+    title = df['Name'].str.extract(r' ([A-Za-z]+)\.', expand=False)
+    title = title.replace({'Mlle': 'Miss', 'Ms': 'Miss', 'Mme': 'Mrs'})  # 유사 호칭 정리
+    df['Title'] = title.where(title.isin(TITLES), 'Rare')                 # 나머지 희귀 호칭은 Rare
 
-    # 2. Embarked - 최빈값으로 대체
-    # 이유: 명목형 변수(크기 비교가 의미 없는 데이터)이며, 최빈값으로 채우는 것이 일반적임
-    df['Embarked'] = df['Embarked'].fillna(df['Embarked'].mode()[0])
+    # 2. 성별: 값이 두 개뿐인 이진 변수라 0/1 매핑으로 충분 (순서 문제 없음)
+    df['Sex'] = df['Sex'].map({'male': 0, 'female': 1})
 
-    # 3. Cabin - 대부분 비어 있으므로 "Unknown"으로 채움
-    # 이유: Cabin은 70% 이상 결측
-    df['Cabin'] = df['Cabin'].fillna('Unknown')
+    # 3. 불필요한 컬럼 제거
+    # Name: Title 추출 완료 / Ticket: 형식이 제각각 / Cabin: 70% 이상 결측
+    df = df.drop(columns=[c for c in ['Name', 'Ticket', 'Cabin'] if c in df.columns])
 
-    # 4. 티켓값 - 중앙값으로 대체
-    df['Fare'] = df['Fare'].fillna(df['Fare'].median())
-
-    # 5. Name 컬럼에서 Title(호칭) 추출
-    # 예: Mr, Miss, Mrs, Master, Dr, Rev 등 → 사회적 지위나 성별, 나이와 관련된 의미 포함
-    df['Title'] = (
-        df['Name'].str.extract(r' ([A-Za-z]+)\.', expand=False) # 정규표현식으로 호칭 추출
-                  .replace({'Mlle': 'Miss', 'Ms': 'Miss', 'Mme': 'Mrs'})  # 유사 호칭 정리
-                  .replace(['Lady', 'Countess', 'Capt', 'Col', 'Don',
-                            'Dr', 'Major', 'Rev', 'Sir', 'Jonkheer', 'Dona'], 'Rare')  # 희귀 호칭 그룹화
-    )
-
-    # 6. 범주형 변수 인코딩
-    # 문자형 데이터를 숫자로 변환 > 머신러닝 모델이 처리 하기위해
-    
-    # 7. 성별 인코딩
-    df['Sex'] = df['Sex'].map({'male': 0, 'female': 1}).fillna(-1)  
-
-    # 8. 탑승 항구 인코딩
-    df['Embarked'] = df['Embarked'].map({'S': 0, 'C': 1, 'Q': 2}).fillna(-1)  
-
-    # 6. Title 인코딩: 숫자로 변환
-    title_mapping = {'Mr': 0, 'Miss': 1, 'Mrs': 2, 'Master': 3, 'Rare': 4}
-    df['Title'] = df['Title'].map(title_mapping).fillna(4)  # 예외는 Rare로 처리
-
-    # 7. 불필요한 컬럼 제거
-    # PassengerId: 고유 식별자라 의미 없음
-    # Name, Ticket, Cabin: 이미 의미 추출 완료되었거나 너무 복잡하거나 결측률 높음
-    df = df.drop(columns=[col for col in ['Name', 'Ticket', 'Cabin'] if col in df.columns])
-
+    # Embarked, Title은 문자열 그대로 둔다 → 파이프라인에서 원-핫 인코딩
     return df
