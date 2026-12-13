@@ -23,14 +23,14 @@ survival-prediction/
 │   └── modeling.py         # 모델 학습·평가
 ├── datasets/titanic/       # train.csv, test.csv
 ├── experiments/titanic/    # EDA·모델 비교 노트북
-├── outputs/                # 예측 결과(submission_*.csv), 모델 정확도(model_results.csv)
+├── outputs/                # 예측 결과(submission*.csv), 모델 정확도(model_results.csv)
 ├── docs/                   # 정리용 노트북
 └── requirements.txt
 ```
 
 ## 설치
 
-Python 3.10 이상을 권장합니다.
+Python 3.12 이상이 필요합니다. `requirements.txt`의 버전은 Python 3.14.2 환경 기준입니다.
 
 ```bash
 python -m venv venv
@@ -49,6 +49,7 @@ python predict.py
 `train.csv`를 8:2로 나눠 4개 모델을 학습·평가하고, `test.csv`에 대한 예측을 저장합니다.
 
 - `outputs/submission_<모델명>.csv`: 모델별 예측 결과
+- `outputs/submission.csv`: 검증 정확도가 가장 높은 모델의 예측 결과 (대시보드에서 사용, 동률이면 먼저 학습한 모델)
 - `outputs/model_results.csv`: 모델별 검증 정확도
 
 ### 2. 대시보드 실행
@@ -57,22 +58,18 @@ python predict.py
 streamlit run app.py
 ```
 
-> 대시보드의 "조건별 생존 결과" 탭은 `outputs/submission.csv`를 읽습니다.
-> `predict.py`는 이 파일을 직접 만들지 않으므로, 사용할 모델의 결과를 복사해 두세요.
-> 예: `outputs/submission_random_forest.csv` → `outputs/submission.csv`
-
 ## 모델 성능
 
 검증 세트(학습 데이터의 20%, `random_state=42`) 기준 정확도:
 
 | 모델 | 정확도 |
 |---|---|
-| Random Forest | 0.832 |
+| Random Forest | 0.827 |
+| SVM | 0.827 |
 | Logistic Regression | 0.810 |
-| Gradient Boosting | 0.799 |
-| SVM | 0.654 |
+| Gradient Boosting | 0.804 |
 
-SVM은 피처 스케일링 없이 학습해 성능이 낮게 나옵니다.
+`PassengerId`는 학습·예측에서 제외하며, SVM은 `StandardScaler`로 피처를 스케일링한 뒤 학습합니다.
 
 ## 사용 기술
 

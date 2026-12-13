@@ -25,7 +25,7 @@ def preprocess(df):
     # 5. Name 컬럼에서 Title(호칭) 추출
     # 예: Mr, Miss, Mrs, Master, Dr, Rev 등 → 사회적 지위나 성별, 나이와 관련된 의미 포함
     df['Title'] = (
-        df['Name'].str.extract(' ([A-Za-z]+)\.', expand=False) # 정규표현식으로 호칭 추출
+        df['Name'].str.extract(r' ([A-Za-z]+)\.', expand=False) # 정규표현식으로 호칭 추출
                   .replace({'Mlle': 'Miss', 'Ms': 'Miss', 'Mme': 'Mrs'})  # 유사 호칭 정리
                   .replace(['Lady', 'Countess', 'Capt', 'Col', 'Don',
                             'Dr', 'Major', 'Rev', 'Sir', 'Jonkheer', 'Dona'], 'Rare')  # 희귀 호칭 그룹화
@@ -47,6 +47,6 @@ def preprocess(df):
     # 7. 불필요한 컬럼 제거
     # PassengerId: 고유 식별자라 의미 없음
     # Name, Ticket, Cabin: 이미 의미 추출 완료되었거나 너무 복잡하거나 결측률 높음
-    df.drop(columns=[col for col in ['Name', 'Ticket', 'Cabin'] if col in df.columns], inplace=True)
+    df = df.drop(columns=[col for col in ['Name', 'Ticket', 'Cabin'] if col in df.columns])
 
     return df

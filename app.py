@@ -77,7 +77,7 @@ with tab1:
         )
     )
     labels = chart.mark_text(dy=-8).encode(text="인원:Q", color=alt.value("#333"))
-    st.altair_chart(chart + labels, use_container_width=True)
+    st.altair_chart(chart + labels, width="stretch")
 
 with tab2:
     st.title("모델별 성능 비교")
